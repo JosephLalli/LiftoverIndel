@@ -10,6 +10,10 @@ Under active development, but should work for most CHM13/GRCh38 reference liftov
 - Output format should be autodetected from the provided output file extension.
 - **Only genotypes** are lifted over; while some of the other info/format fields may be correct, these fields are explicitly not touched during liftover. Some/most non-GT fields **will be wrong**. If lifting these fields is important to you, please post an issue and I will do my best to add this feature.
 
+### Install the command
+
+From a checkout, run `python3 -m pip install .`, then `liftoverindel --help`. The installed command accepts the same arguments as `python3 liftover_indels.py` in the examples below.
+
 ### Requirements
 
 ```
