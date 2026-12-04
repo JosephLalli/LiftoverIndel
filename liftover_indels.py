@@ -90,6 +90,14 @@ def check_var_ref(var):
         return var
     raise ValueError
 
+def get_num_vars(vcf, vcf_file):
+    try:
+        return vcf.num_records
+    except ValueError:
+        with VCF(vcf_file, threads=THREADS) as counter:
+            return sum(1 for _ in counter)
+
+
 def add_original_info_tags(var):
     var.INFO["SRC_CHROM"] = var.CHROM
     var.INFO["SRC_POS"] = var.POS
@@ -532,7 +540,8 @@ def convert_VCF_to_intervaltree(vcf_file):
         if chrom_filter is not None and chrom not in chrom_filter:
             continue
         tree_dict[chrom] = list()
-    for var in tqdm(vcf, unit="record", disable=QUIET):
+    total = None if QUIET else get_num_vars(vcf, vcf_file)
+    for var in tqdm(vcf, total=total, unit="record", disable=QUIET):
         if chrom_filter is not None and var.CHROM not in chrom_filter:
             continue
         tree_dict[var.CHROM].append(var)
