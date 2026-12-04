@@ -1,0 +1,4 @@
+##fileformat=VCFv4.2
+##contig=<ID=chrDemo,length=16>
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+chrDemo	4	.	T	TA	.	PASS	.

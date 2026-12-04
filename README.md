@@ -37,16 +37,7 @@ python3 liftover_indels.py \
     [options]
 ```
 
-For example, to lift only chr22 with debug logging and 4 reader threads:
-```
-python3 liftover_indels.py \
-    --input-vcf input.bcf \
-    --ref-diffs-vcf chm13v2-grch38.sort.bcf \
-    --output-vcf output.bcf \
-    --chain chm13v2-grch38.chain \
-    --target-fasta GRCh38.fasta \
-    --chrom chr22 --debug --threads 4
-```
+See the [GRCh38 ↔ T2T-CHM13 quickstart](docs/quickstart.md) for both directions, download links, and a runnable synthetic example.
 
 - `--ref-diffs-vcf` must be in **target** assembly coordinates.
 - `--output-vcf` can be set to `/dev/stdout` or `-` for piping.
