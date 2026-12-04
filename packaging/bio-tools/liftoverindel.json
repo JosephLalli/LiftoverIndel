@@ -1,0 +1,28 @@
+{
+  "name": "LiftoverIndel",
+  "description": "Lift over biallelic VCF and BCF files between genome assemblies, including GRCh38 (hg38) and T2T-CHM13v2.0 (hs1). LiftoverIndel adjusts variant alleles for differences between the references and can locally realign nearby variants. It requires a source-to-target chain, a target FASTA, and a VCF or BCF of assembly differences in target coordinates. It produces lifted variants and BCF files for rejected records. Genotypes are adjusted as needed, and existing INFO and other FORMAT annotations may be stale.",
+  "homepage": "https://github.com/JosephLalli/LiftoverIndel",
+  "toolType": ["Command-line tool"],
+  "language": ["Python"],
+  "license": "GPL-3.0",
+  "cost": "Free of charge",
+  "link": [
+    {
+      "url": "https://github.com/JosephLalli/LiftoverIndel/issues",
+      "type": ["Issue tracker"]
+    }
+  ],
+  "documentation": [
+    {
+      "url": "https://github.com/JosephLalli/LiftoverIndel#readme",
+      "type": ["User manual"]
+    }
+  ],
+  "publication": [
+    {
+      "doi": "10.1038/s41588-026-02860-z",
+      "type": ["Primary"],
+      "note": "The paper cites LiftoverIndel commit 370e322."
+    }
+  ]
+}
