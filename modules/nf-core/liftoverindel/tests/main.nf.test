@@ -1,0 +1,68 @@
+nextflow_process {
+
+    name "Test Process LIFTOVERINDEL"
+    script "../main.nf"
+    process "LIFTOVERINDEL"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "liftoverindel"
+
+    test("synthetic - biallelic VCF to BCF") {
+
+        when {
+            process {
+                """
+                input[0] = [[id: 'sample'], file(projectDir + '/modules/nf-core/liftoverindel/tests/data/input.vcf', checkIfExists: true)]
+                input[1] = [[id: 'demo-source-to-target'],
+                    file(projectDir + '/modules/nf-core/liftoverindel/tests/data/source-to-target.chain', checkIfExists: true),
+                    file(projectDir + '/modules/nf-core/liftoverindel/tests/data/target.fa', checkIfExists: true),
+                    file(projectDir + '/modules/nf-core/liftoverindel/tests/data/target-diffs.vcf', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(
+                    path(process.out.lifted[0][1]).md5,
+                    path(process.out.unliftable[0][1]).md5,
+                    path(process.out.multiple_overlaps[0][1]).md5,
+                    path(process.out.ref_seq_mismatches[0][1]).md5,
+                    process.out.findAll { key, val -> key.startsWith("versions") }
+                ).match() }
+            )
+        }
+    }
+
+    test("synthetic - biallelic VCF to BCF - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [[id: 'sample'], file(projectDir + '/modules/nf-core/liftoverindel/tests/data/input.vcf', checkIfExists: true)]
+                input[1] = [[id: 'demo-source-to-target'],
+                    file(projectDir + '/modules/nf-core/liftoverindel/tests/data/source-to-target.chain', checkIfExists: true),
+                    file(projectDir + '/modules/nf-core/liftoverindel/tests/data/target.fa', checkIfExists: true),
+                    file(projectDir + '/modules/nf-core/liftoverindel/tests/data/target-diffs.vcf', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.lifted[0][1]).getFileName().toString() == 'sample-chm13.lifted.bcf' },
+                { assert path(process.out.unliftable[0][1]).getFileName().toString() == 'sample-chm13.lifted.unliftable.bcf' },
+                { assert path(process.out.multiple_overlaps[0][1]).getFileName().toString() == 'sample-chm13.lifted.multiple_overlaps.bcf' },
+                { assert path(process.out.ref_seq_mismatches[0][1]).getFileName().toString() == 'sample-chm13.lifted.ref_seq_mismatches.bcf' }
+            )
+        }
+    }
+}

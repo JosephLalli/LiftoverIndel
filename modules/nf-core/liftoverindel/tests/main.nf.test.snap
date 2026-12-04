@@ -1,0 +1,24 @@
+{
+    "synthetic - biallelic VCF to BCF": {
+        "content": [
+            "db0575302714d48f4623f38f1f322a98",
+            "dee9237f7c91b8d79d87fe7c8965ce86",
+            "dee9237f7c91b8d79d87fe7c8965ce86",
+            "dee9237f7c91b8d79d87fe7c8965ce86",
+            {
+                "versions_liftoverindel": [
+                    [
+                        "LIFTOVERINDEL",
+                        "liftoverindel",
+                        "0.1.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T22:42:05.852539638",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

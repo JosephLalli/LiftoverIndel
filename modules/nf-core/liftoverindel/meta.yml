@@ -1,0 +1,104 @@
+name: liftoverindel
+description: Lift over biallelic variants between genome assemblies with indel-aware allele conversion.
+keywords:
+  - liftover
+  - vcf
+  - indel
+  - genome assembly
+tools:
+  - liftoverindel:
+      description: Lift over VCF or BCF records between genome assemblies, accounting for assembly differences.
+      homepage: https://github.com/JosephLalli/LiftoverIndel
+      documentation: https://github.com/JosephLalli/LiftoverIndel#readme
+      tool_dev_url: https://github.com/JosephLalli/LiftoverIndel
+      doi: 10.1038/s41588-026-02860-z
+      licence: ["GPL-3.0-only"]
+input:
+  - - meta:
+        type: map
+        description: Groovy map containing sample information, e.g. [id:'sample'].
+    - variants:
+        type: file
+        description: Sorted biallelic variants in source assembly coordinates.
+        pattern: "*.{vcf,vcf.gz,bcf}"
+        ontologies: []
+  - - meta2:
+        type: map
+        description: Groovy map identifying the reference resource set, e.g. [id:'hg38-to-hs1'].
+    - chain:
+        type: file
+        description: Chain mapping source coordinates to target coordinates.
+        pattern: "*.{chain,chain.gz}"
+        ontologies: []
+    - target_fasta:
+        type: file
+        description: Target assembly reference sequence.
+        pattern: "*.{fa,fna,fasta}{,.gz}"
+        ontologies: []
+    - ref_diffs:
+        type: file
+        description: Assembly differences in target assembly coordinates.
+        pattern: "*.{vcf,vcf.gz,bcf}"
+        ontologies: []
+output:
+  lifted:
+    - - meta:
+          type: map
+          description: Groovy map containing sample information.
+      - "*.lifted.bcf":
+          type: file
+          description: Lifted variants in target coordinates. Normalise and sort before downstream use. Existing INFO and non-GT FORMAT annotations may be stale.
+          pattern: "*.lifted.bcf"
+          ontologies: []
+  unliftable:
+    - - meta:
+          type: map
+          description: Groovy map containing sample information.
+      - "*.unliftable.bcf":
+          type: file
+          description: Variants that could not be lifted unambiguously.
+          pattern: "*.unliftable.bcf"
+          ontologies: []
+  multiple_overlaps:
+    - - meta:
+          type: map
+          description: Groovy map containing sample information.
+      - "*.multiple_overlaps.bcf":
+          type: file
+          description: Variants rejected because they overlap multiple assembly differences.
+          pattern: "*.multiple_overlaps.bcf"
+          ontologies: []
+  ref_seq_mismatches:
+    - - meta:
+          type: map
+          description: Groovy map containing sample information.
+      - "*.ref_seq_mismatches.bcf":
+          type: file
+          description: Variants that failed target reference sequence validation.
+          pattern: "*.ref_seq_mismatches.bcf"
+          ontologies: []
+  versions_liftoverindel:
+    - - ${task.process}:
+          type: string
+          description: The process that reported the version.
+      - liftoverindel:
+          type: string
+          description: The tool name.
+      - 'python -c "from importlib.metadata import version; print(version(''liftoverindel''))"':
+          type: string
+          description: The installed LiftoverIndel package version.
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The process that reported the version.
+      - liftoverindel:
+          type: string
+          description: The tool name.
+      - 'python -c "from importlib.metadata import version; print(version(''liftoverindel''))"':
+          type: string
+          description: The installed LiftoverIndel package version.
+authors:
+  - "@JosephLalli"
+maintainers:
+  - "@JosephLalli"
