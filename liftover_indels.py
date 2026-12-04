@@ -10,7 +10,6 @@ from tqdm import tqdm
 from pyliftover import LiftOver
 from collections import defaultdict
 from Bio import SeqIO
-import subprocess
 
 
 class Unliftable(Exception):
@@ -91,12 +90,21 @@ def check_var_ref(var):
         return var
     raise ValueError
 
-def get_num_vars(vcf_file):
-    out = subprocess.run(f'bcftools index -n {vcf_file}'.split(' '), capture_output = True, text=True)
-    if out.returncode == 0 and out.stdout.strip().isdigit():
-        return int(out.stdout.strip())
-    vcf = VCF(vcf_file, threads=THREADS)
-    return sum(1 for _ in vcf)
+def iter_records(vcf, path):
+    """Iterate records with an index-backed progress total when available."""
+    if QUIET:
+        return iter(vcf)
+    total = None
+    if not os.path.isfile(path) or any(os.path.isfile(path + ext) for ext in (".tbi", ".csi")):
+        try:
+            total = vcf.num_records
+        except (AttributeError, ValueError):
+            pass
+    if total is None:
+        with VCF(path, threads=THREADS) as counter:
+            total = sum(1 for _ in counter)
+    return iter(tqdm(vcf, total=total, unit="record"))
+
 
 def add_original_info_tags(var):
     var.INFO["SRC_CHROM"] = var.CHROM
@@ -540,7 +548,7 @@ def convert_VCF_to_intervaltree(vcf_file):
         if chrom_filter is not None and chrom not in chrom_filter:
             continue
         tree_dict[chrom] = list()
-    for var in tqdm(vcf, total=get_num_vars(vcf_file), disable=QUIET):
+    for var in iter_records(vcf, vcf_file):
         if chrom_filter is not None and var.CHROM not in chrom_filter:
             continue
         tree_dict[var.CHROM].append(var)
@@ -550,14 +558,16 @@ def convert_VCF_to_intervaltree(vcf_file):
     return tree_dict
 
 
-def iterate_over_positions(vcf):
-    var = next(vcf)
+def iterate_over_positions(records):
+    var = next(records, None)
+    if var is None:
+        return
     current_position = var.POS-1
     current_chrom = var.CHROM
     poslist = [var]
-    for var in vcf:
+    for var in records:
         pos = var.POS-1
-        if pos != current_position:
+        if pos != current_position or var.CHROM != current_chrom:
             assert (pos > current_position) or (var.CHROM != current_chrom) , f'Variant at position {pos} is after a variant at {current_position}. Input variant file must be sorted before liftover.'
             try:
                 if '*' in var.ALT[0]:
@@ -620,11 +630,6 @@ else:
     mode=None # infer
 
 
-def get_num_unique_positions(vcf_file: str) -> int:
-    vcf = VCF(vcf_file, threads=THREADS)
-    positions = {x.POS for x in vcf}
-    return len(positions)
-
 degenerate_nucleotides='UWSMKRYBDHV*'
 
 if args.chrom is None:
@@ -686,7 +691,7 @@ sys.stderr.write ('Lifting...\n')
 unliftable = defaultdict(list)
 multiple_overlaps = defaultdict(list)
 ref_seq_problem_liftovers = defaultdict(list)
-for pos, variants in tqdm(iterate_over_positions(invcf), total=get_num_unique_positions(unlifted_vcf), disable=QUIET):
+for pos, variants in iterate_over_positions(iter_records(invcf, unlifted_vcf)):
     lifted_records = []
     lifted_variants = []
     for var in variants:
