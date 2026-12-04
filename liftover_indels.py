@@ -10,7 +10,6 @@ from tqdm import tqdm
 from pyliftover import LiftOver
 from collections import defaultdict
 from Bio import SeqIO
-import subprocess
 
 
 class Unliftable(Exception):
@@ -90,13 +89,6 @@ def check_var_ref(var):
     if var.REF == target_ref:
         return var
     raise ValueError
-
-def get_num_vars(vcf_file):
-    out = subprocess.run(f'bcftools index -n {vcf_file}'.split(' '), capture_output = True, text=True)
-    if out.returncode == 0 and out.stdout.strip().isdigit():
-        return int(out.stdout.strip())
-    vcf = VCF(vcf_file, threads=THREADS)
-    return sum(1 for _ in vcf)
 
 def add_original_info_tags(var):
     var.INFO["SRC_CHROM"] = var.CHROM
@@ -540,7 +532,7 @@ def convert_VCF_to_intervaltree(vcf_file):
         if chrom_filter is not None and chrom not in chrom_filter:
             continue
         tree_dict[chrom] = list()
-    for var in tqdm(vcf, total=get_num_vars(vcf_file), disable=QUIET):
+    for var in tqdm(vcf, unit="record", disable=QUIET):
         if chrom_filter is not None and var.CHROM not in chrom_filter:
             continue
         tree_dict[var.CHROM].append(var)
