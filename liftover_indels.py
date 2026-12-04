@@ -778,7 +778,8 @@ sys.stderr.write (f'{len(multiple_overlaps)} variants could not be lifted over b
 sys.stderr.write (f'{len(ref_seq_problem_liftovers)} variants had an unspecified error in liftover.\n')
 sys.stderr.write (f'Writing these variants to disk...\n')
 
-base_out='.'.join(out_vcf.replace('.gz','').split('.')[:-1])
+output_stem = out_vcf[:-3] if out_vcf.endswith('.gz') else out_vcf
+base_out = '' if out_vcf == '-' else os.path.splitext(output_stem)[0]
 out = vcfOpen(base_out+'.unliftable.bcf', invcf, mode=mode)
 for pos, variants in unliftable.items():
     for var in variants:
