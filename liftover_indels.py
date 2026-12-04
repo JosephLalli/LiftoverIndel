@@ -155,21 +155,67 @@ def revert_variant(var):
     var.ALT=original_alt
     return var
 
+def flip_split_genotype(primary, split_calls):
+    """Recode one sample at a site split into mutually exclusive biallelic ALTs."""
+    copies = len(primary)
+    calls = [call[call >= 0] for call in split_calls]
+    if any(len(call) != copies for call in calls):
+        return np.zeros_like(primary)
+
+    # In BCF, the low bit encodes phase and allele n is stored as (n + 1) << 1.
+    packed = np.stack(calls)
+    codes = packed >> 1
+    alternate_count = np.count_nonzero(codes == 2)
+    if alternate_count > copies:
+        return np.zeros_like(primary)
+    unphased = np.any((packed[:, 1:] & 1) == 0, axis=1)
+    variable = np.any(codes != codes[:, :1], axis=1)
+    if np.any(unphased & variable):
+        # Without shared haplotype order only the dosage can be recovered.
+        if np.any(codes == 0):
+            return np.zeros_like(primary)
+        result = np.full_like(primary, 4)
+        result[:alternate_count] = 2
+        return result
+
+    # A phased copy of the old reference requires REF on every split record.
+    result = primary & 1
+    called = primary >= 2
+    result[called & np.all(codes == 1, axis=0)] |= 4
+    result[called & (np.count_nonzero(codes == 2, axis=0) == 1)] |= 2
+    return result
+
+
+def flip_genotypes(var, all_variants_at_site):
+    """Swap biallelic genotype codes without changing missing or vector-end values."""
+    encoded = var.format("GT", vtype=int)
+    if encoded is None:
+        return
+
+    if len(all_variants_at_site) == 1:
+        codes = encoded >> 1
+        encoded[codes == 1] += 2
+        encoded[codes == 2] -= 2
+    else:
+        siblings = [record.format("GT", vtype=int) for record in all_variants_at_site
+                    if record is not var]
+        absent_genotypes = any(sibling is None for sibling in siblings)
+        for index, row in enumerate(encoded):
+            present = row >= 0
+            if absent_genotypes:
+                row[present] = 0
+                continue
+            calls = [row] + [sibling[index] for sibling in siblings]
+            row[present] = flip_split_genotype(row[present], calls)
+    var.set_format("GT", encoded)
+
+
 def flip_variant(var, all_variants_at_site):
-    alt_alleles=var.genotype.array()
-    for multivar in all_variants_at_site:
-        missing = np.isnan(multivar.genotype.array())
-        if missing.any(): # if any missing, fix at homozygous ref
-            multivar.gt_types[missing]=0
-        if multivar!=var:
-            alt_alleles[:,:2] += multivar.genotype.array()[:,:2]
-    alt_alleles[:,:2] = (alt_alleles[:,:2]==0).astype(int)
+    flip_genotypes(var, all_variants_at_site)
     ref_var = var.REF
     alt_var = var.ALT[0]
     var.REF=alt_var
     var.ALT=[ref_var]
-    var.genotypes = alt_alleles
-    var.genotypes=var.genotypes ##necessary per cyVCF documentation
     var.INFO["Flipped_during_liftover"] = 'Flipped'
     return var
 
