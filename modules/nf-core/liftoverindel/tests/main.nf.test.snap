@@ -1,0 +1,32 @@
+{
+    "synthetic - biallelic VCF to BCF": {
+        "content": [
+            {
+                "id": "sample"
+            },
+            [
+                "sample.gz's CHM13.lifted.bcf",
+                "chrDemo\t6\tT\tA\t0/1",
+                "chrDemo\t7\tC\tCT\t1/1",
+                "sample.gz's CHM13.lifted.multiple_overlaps.bcf",
+                "sample.gz's CHM13.lifted.ref_seq_mismatches.bcf",
+                "sample.gz's CHM13.lifted.unliftable.bcf",
+                "unmapped\t1\tA\tC\t0/1"
+            ],
+            {
+                "versions_liftoverindel": [
+                    [
+                        "CHECK_LIFTOVER:LIFTOVERINDEL",
+                        "liftoverindel",
+                        "0.1.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T22:48:16.043411764",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}
