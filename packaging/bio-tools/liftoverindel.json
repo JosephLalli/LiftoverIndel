@@ -1,6 +1,6 @@
 {
   "name": "LiftoverIndel",
-  "description": "Lift over biallelic VCF and BCF files between genome assemblies, including GRCh38 (hg38) and T2T-CHM13v2.0 (hs1). LiftoverIndel adjusts variant alleles for differences between the references and can locally realign nearby variants. It requires a source-to-target chain, a target FASTA, and a VCF or BCF of assembly differences in target coordinates. It produces lifted variants and BCF files for rejected records. Genotypes are adjusted as needed, and existing INFO and other FORMAT annotations may be stale.",
+  "description": "Lift over biallelic VCF and BCF files between genome assemblies, including GRCh38 (hg38) and T2T-CHM13v2.0 (hs1). LiftoverIndel adjusts variant alleles for differences between the references and can locally realign nearby variants. It requires a source-to-target chain, a target FASTA, and a VCF or BCF of assembly differences in target coordinates. It produces lifted variants and BCF files for rejected records. The study revision (370e322) can change missing or haploid genotypes when REF and ALT swap. Existing INFO and non-GT FORMAT annotations may be stale after conversion.",
   "homepage": "https://github.com/JosephLalli/LiftoverIndel",
   "toolType": ["Command-line tool"],
   "language": ["Python"],
@@ -23,6 +23,58 @@
       "doi": "10.1038/s41588-026-02860-z",
       "type": ["Primary"],
       "note": "The paper cites LiftoverIndel commit 370e322."
+    }
+  ],
+  "topic": [
+    {
+      "uri": "http://edamontology.org/topic_0622",
+      "term": "Genomics"
+    }
+  ],
+  "function": [
+    {
+      "operation": [
+        {
+          "uri": "http://edamontology.org/operation_3267",
+          "term": "Sequence coordinate conversion"
+        }
+      ],
+      "input": [
+        {
+          "data": {
+            "uri": "http://edamontology.org/data_3498",
+            "term": "Sequence variations"
+          },
+          "format": [
+            {
+              "uri": "http://edamontology.org/format_3016",
+              "term": "VCF"
+            },
+            {
+              "uri": "http://edamontology.org/format_3020",
+              "term": "BCF"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "data": {
+            "uri": "http://edamontology.org/data_3498",
+            "term": "Sequence variations"
+          },
+          "format": [
+            {
+              "uri": "http://edamontology.org/format_3016",
+              "term": "VCF"
+            },
+            {
+              "uri": "http://edamontology.org/format_3020",
+              "term": "BCF"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
