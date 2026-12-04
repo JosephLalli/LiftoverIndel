@@ -1,7 +1,8 @@
-# LiftoverIndel
-Tool to liftover variants between references in an indel-aware manner. Importantly, this tool identifies variants that overlap a region of the target reference that has an indel relative to the origin reference and incorporates that indel into the lifted variant. When a variant lands near (but not directly overlapping) a reference difference between builds, the tool performs haplotype realignment -- reconstructing the source haplotype in a local window and using global alignment against the target reference to find the correct variant representation.
+# LiftoverIndel — VCF liftover between genome assemblies
 
-Under active development, but should work for most CHM13/GRCh38 reference liftovers.
+Use LiftoverIndel to lift over a VCF or BCF between GRCh38 (hg38) and T2T-CHM13v2.0 (hs1). It accounts for insertions and deletions that differ between the two reference assemblies and can locally realign nearby variants.
+
+LiftoverIndel was developed for the [T2T-CHM13 phasing and imputation study](https://doi.org/10.1038/s41588-026-02860-z), which used commit [`370e322`](https://github.com/JosephLalli/LiftoverIndel/commit/370e322388078fba2e5f156402e1462c63998244). Other assembly pairs require a compatible chain, target reference FASTA, and target-coordinate VCF or BCF of assembly differences.
 
 ### Please note:
 - Input variants must be biallelic.
