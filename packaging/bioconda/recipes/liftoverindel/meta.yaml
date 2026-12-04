@@ -12,6 +12,10 @@ source:
 build:
   noarch: python
   number: 0
+  entry_points:
+    - liftoverindel = liftoverindel_cli:main
+  run_exports:
+    - {{ pin_subpackage('liftoverindel', max_pin="x.x") }}
   script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
 
 requirements:
@@ -20,7 +24,7 @@ requirements:
     - pip
     - setuptools >=77
   run:
-    - python >= {{ python_min }}
+    - python >={{ python_min }}
     - pyliftover
     - tqdm
     - intervaltree
@@ -45,5 +49,7 @@ about:
   dev_url: https://github.com/JosephLalli/LiftoverIndel
 
 extra:
+  identifiers:
+    - doi:10.1038/s41588-026-02860-z
   recipe-maintainers:
     - JosephLalli
