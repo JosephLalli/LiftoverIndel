@@ -1,3 +1,8 @@
+// Preserve filenames as literal shell arguments, including spaces and apostrophes.
+def shellArg(value) {
+    return "'" + value.toString().replace("'", "'\"'\"'") + "'"
+}
+
 process LIFTOVERINDEL {
     tag "${meta.id}"
     label 'process_medium'
@@ -23,21 +28,22 @@ process LIFTOVERINDEL {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     liftoverindel \\
+        --quiet \\
         ${args} \\
-        --input-vcf "${variants}" \\
-        --chain "${chain}" \\
-        --target-fasta "${target_fasta}" \\
-        --ref-diffs-vcf "${ref_diffs}" \\
+        --input-vcf ${shellArg(variants)} \\
+        --chain ${shellArg(chain)} \\
+        --target-fasta ${shellArg(target_fasta)} \\
+        --ref-diffs-vcf ${shellArg(ref_diffs)} \\
         --threads ${task.cpus} \\
-        --output-vcf "${prefix}.lifted.bcf"
+        --output-vcf ${shellArg(prefix + '.lifted.bcf')}
     """
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch "${prefix}.lifted.bcf" \\
-        "${prefix}.lifted.unliftable.bcf" \\
-        "${prefix}.lifted.multiple_overlaps.bcf" \\
-        "${prefix}.lifted.ref_seq_mismatches.bcf"
+    touch -- ${shellArg(prefix + '.lifted.bcf')} \\
+        ${shellArg(prefix + '.lifted.unliftable.bcf')} \\
+        ${shellArg(prefix + '.lifted.multiple_overlaps.bcf')} \\
+        ${shellArg(prefix + '.lifted.ref_seq_mismatches.bcf')}
     """
 }
